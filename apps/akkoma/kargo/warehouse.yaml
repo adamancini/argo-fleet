@@ -15,12 +15,15 @@ spec:
       semverConstraint: '>=0.4.6'
   - image:
       repoURL: ghcr.io/adamancini/akkoma
-      # Floor excludes a legacy tagging bug (being fixed upstream in
-      # akkoma-helm as of 2026-08-06): some chart releases briefly had
-      # their image published tagged with the CHART's own version number
-      # (e.g. "0.4.7") instead of the app version, alongside stray
-      # non-semver tags ("latest", "0", "0.4"). Real app versions are all
-      # >=3.x (currently v3.17.0/v3.19.0), so >=1.0.0 safely selects only
-      # genuine app-version tags without needing to know the exact set of
-      # bad tags in the registry.
-      semverConstraint: '>=1.0.0'
+      # Release images are tagged vX.Y.Z-N: the Akkoma version plus an image
+      # revision that akkoma-helm's release.yml bumps whenever the image
+      # changes under the same Akkoma version (base image, Dockerfile).
+      # Tags never move. -N is a SemVer prerelease, so the -0 in the
+      # constraint is what admits it; revisions sort numerically among
+      # themselves (-10 after -2) but *below* the bare vX.Y.Z, hence the
+      # regex excluding the pre-revision bare tags (and the stray
+      # chart-version, main-*, branch and latest tags).
+      imageSelectionStrategy: SemVer
+      constraint: '>=3.0.0-0'
+      allowTagsRegexes:
+      - '^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$'
